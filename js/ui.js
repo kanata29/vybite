@@ -1,0 +1,163 @@
+/* =========================================================
+   VYBITE - ui.js
+   Komponen tampilan bersama:
+   helper kecil, kartu tempat, navigasi bawah/samping (User & Merchant),
+   spotlight highlight tutorial, dan maskot Vibi.
+   ========================================================= */
+
+/* ---------- 1. HELPER KECIL ---------- */
+const $ = s => document.querySelector(s);
+const Rp = n => 'Rp' + Number(n || 0).toLocaleString('id-ID');
+const HALAMAN_UTAMA = ['home', 'explore', 'cal', 'deals', 'profile'];
+const cariTempat = id => dapatTempat(id);
+const namaLokasi = () => S.lokasi.replace(/^\S+\s/, '');
+
+function toast(pesan) {
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = pesan;
+  document.body.append(t);
+  setTimeout(() => t.remove(), 2200);
+}
+
+// Pindah halaman. Contoh: go('place', 'katsu')
+function go(halaman, arg) {
+  S.view = halaman;
+  S.arg = arg;
+  if (HALAMAN_UTAMA.includes(halaman)) S.tab = halaman;
+  R();
+  scrollTo(0, 0);
+  const pg = $('.pg');
+  if (pg) pg.classList.add('baru');
+}
+
+// Simpan / hapus dari Saved Places (mematuhi batas Basic maks 10)
+function simpan(id) {
+  if (!S.saved.has(id)) {
+    const batas = maksFavorit();
+    if (S.saved.size >= batas) {
+      toast('Batas 10 favorit paket Basic tercapai! Upgrade ke Standard untuk Unlimited 👑');
+      return go('membership');
+    }
+    S.saved.add(id);
+    toast('Disimpan ke Saved Places ❤️');
+  } else {
+    S.saved.delete(id);
+    toast('Dihapus dari Saved');
+  }
+  tulisLokal('vybite-simpan', [...S.saved]);
+  R();
+}
+
+/* ---------- 2. FOTO (cadangan emoji kalau foto belum ada / gagal dimuat) ---------- */
+const urlFoto = (p, nama) => FOTO + (nama.includes('/') ? nama : p.id + '/' + nama);
+
+function fotoRusak(img) {
+  const kotak = document.createElement('div');
+  kotak.className = 'ph-emoji ' + (img.dataset.kelas || '');
+  kotak.textContent = img.dataset.emoji || '🍽️';
+  img.replaceWith(kotak);
+}
+function fotoTempat(p, i = 0, kelas = '') {
+  const f = p.foto[i];
+  return f ? `<img class="${kelas}" src="${urlFoto(p, f)}" alt="${p.nama}" loading="lazy" data-kelas="${kelas}" data-emoji="${p.emoji}" onerror="fotoRusak(this)">`
+           : `<div class="ph-emoji ${kelas}">${p.emoji}</div>`;
+}
+function fotoMenu(p, m) {
+  return m.foto ? `<img src="${urlFoto(p, m.foto)}" alt="${m.nama}" loading="lazy" data-emoji="${m.emoji || '🍴'}" onerror="fotoRusak(this)">`
+                : `<div class="ph-emoji">${m.emoji || '🍴'}</div>`;
+}
+const teksHarga = m => m.harga == null ? 'Cek harga' : (m.estimasi ? '±' : '') + Rp(m.harga);
+
+function bukaFoto(src) {
+  const kotak = document.createElement('div');
+  kotak.className = 'lightbox';
+  kotak.onclick = () => kotak.remove();
+  kotak.innerHTML = `<img src="${src}" alt="Foto pengunjung">`;
+  document.body.append(kotak);
+}
+
+/* ---------- 3. MASKOT VIBI (the sassy duck) & DEKORASI ---------- */
+const VIBI = 'assets/vibi/';
+const vibi = (nama, ukuran = 100, kelas = '') =>
+  `<img class="vibi ${kelas}" src="${VIBI}${nama}.webp" style="width:${ukuran}px" alt="Vibi" onerror="this.style.display='none'">`;
+const bubbleVibi = teks => `<div class="bubble">${teks}</div>`;
+const judulVibi = (judul, gambar, kata) => `
+  <div class="judul-vibi">
+    <div><h1>${judul}</h1>${kata ? `<p class="mut" style="margin-top:4px">${kata}</p>` : ''}</div>
+    ${vibi(gambar, 88)}
+  </div>`;
+const BLOBS = `
+  <div class="blob" style="width:240px;height:240px;background:#ffd84d;top:-70px;right:-60px"></div>
+  <div class="blob" style="width:200px;height:200px;background:#ffe27a;top:380px;left:-90px"></div>`;
+
+/* ---------- 4. KARTU TEMPAT (foto besar + info di atasnya) ---------- */
+function kartuTempat(p) {
+  const sk = hitungSkor(p);
+  return `
+  <div class="kartu" onclick="go('place','${p.id}')">
+    ${fotoTempat(p)}
+    <button class="simpan" onclick="event.stopPropagation();simpan('${p.id}')">${S.saved.has(p.id) ? '❤️' : '🤍'}</button>
+    <span class="skor glass">⭐ ${sk.rating} · ${sk.worth}%</span>
+    <div class="info">
+      <b>${p.nama}</b>
+      <small>${p.jenis} · ${teksJarak(p)}</small>
+      <div>${p.boostAktif ? '<span class="tag p">✨ Promosi</span>' : ''}${p.label.slice(0, 2).map(l => `<span class="tag">${l}</span>`).join('')}</div>
+      <small>${Rp(p.harga[0])} – ${Rp(p.harga[1])}</small>
+    </div>
+  </div>`;
+}
+const deretKartu = (daftar, semua = false) => `<div class="hs ${semua ? 'semua' : ''}">${daftar.map(kartuTempat).join('')}</div>`;
+
+/* ---------- 5. KOMPONEN KECIL ---------- */
+const headerHalaman = (judul, kembali = 'home') => `
+  <div class="top">
+    <button class="back glass" onclick="go('${kembali}')">←</button>
+    <h1 style="font-size:20px">${judul}</h1>
+  </div>`;
+
+const barisChip = (daftar, aktif, fn) => `
+  <div class="chips">${daftar.map(c => `<button class="chip ${c[0] == aktif ? 'on' : ''}" onclick="${fn}('${c[0]}')">${c[1]}</button>`).join('')}</div>`;
+
+/* ---------- 6. NAVIGASI (USER & MERCHANT) ---------- */
+function navigasi() {
+  if (S.mode === 'merchant') {
+    const mMenu = [
+      ['overview', '📊', 'Overview'],
+      ['profile', '🏪', 'Profil'],
+      ['menu', '🍽️', 'Menu'],
+      ['reservasi', '📋', 'Reservasi'],
+      ['events', '📅', 'Event'],
+      ['vouchers', '🎟️', 'Voucher'],
+      ['analytics', '📈', 'Analitik'],
+      ['subscription', '👑', 'Pro'],
+    ];
+    return `
+    <div class="nav nav-merchant glass">
+      ${vibi('ui-duckhead', 42, 'nav-vibi')}
+      ${mMenu.map(m => `
+        <button class="${S.mTab === m[0] ? 'on' : ''}" onclick="S.mTab='${m[0]}';go('merchant')">
+          <b>${m[1]}</b>${m[2]}
+        </button>`).join('')}
+    </div>`;
+  }
+
+  const menu = [
+    ['home', '🏠', 'Home'],
+    ['explore', '🔎', 'Explore'],
+    ['cal', '📅', 'Calendar'],
+    ['deals', '🎟️', 'Deals'],
+    ['profile', '🙂', 'Profile'],
+  ];
+  const tourSedangJalan = S.tour && S.tour.aktif && S.tour.tahap === 'steps';
+  const targetTour = tourSedangJalan && TOUR_STEPS[S.tour.step] ? TOUR_STEPS[S.tour.step].view : null;
+
+  return `
+  <div class="nav glass ${tourSedangJalan ? 'nav-tour-top' : ''}">
+    ${vibi('ui-duckhead', 46, 'nav-vibi')}
+    ${menu.map(m => `
+      <button id="nav-${m[0]}" class="${S.tab === m[0] ? 'on' : ''} ${targetTour === m[0] ? 'tour-highlight' : ''}" onclick="go('${m[0]}')">
+        <b>${m[1]}</b>${m[2]}
+      </button>`).join('')}
+  </div>`;
+}

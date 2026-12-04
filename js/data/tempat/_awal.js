@@ -1,0 +1,71 @@
+/* =========================================================
+   VYBITE - data/tempat/_awal.js
+   Menyiapkan daftar TEMPAT, koordinat geografis Semarang, fasilitas,
+   dan fungsi buatTempat().
+   File ini harus dimuat SEBELUM file tempat lain (lihat index.html).
+   ========================================================= */
+
+const FOTO = 'assets/img/';          // folder dasar semua foto
+const TEMPAT = [];                   // diisi oleh file tempat di folder ini
+
+// Koordinat default tiap tempat di area Semarang & sekitarnya
+const KOORDINAT_TEMPAT = {
+  katsu:      { lat: -6.9822, lng: 110.4091 },
+  mieayam:    { lat: -6.9818, lng: 110.4085 },
+  people:     { lat: -6.9793, lng: 110.4152 },
+  starbucks:  { lat: -6.9788, lng: 110.4161 },
+  steak:      { lat: -6.9811, lng: 110.4126 },
+  kopken:     { lat: -6.9862, lng: 110.3915 },
+  hokben:     { lat: -7.0038, lng: 110.4512 },
+  sei:        { lat: -7.0021, lng: 110.4485 },
+  kopitagram: { lat: -6.9854, lng: 110.4316 },
+  chowyumfat: { lat: -7.0156, lng: 110.4184 },
+  kovkoffie:  { lat: -7.0151, lng: 110.4178 },
+  burjo:      { lat: -7.0522, lng: 110.4368 },
+  batterhub:  { lat: -7.0561, lng: 110.4312 },
+  kebab:      { lat: -7.1185, lng: 110.4052 },
+  dessert:    { lat: -6.9905, lng: 110.4228 },
+};
+
+// Metadata tambahan (fasilitas, suasana, coffee shop tag, hidden gem) agar filter lengkap
+const META_TEMPAT = {
+  katsu:      { subJenis: 'Street Food', fasilitas: ['Wi-Fi', 'Takeaway', 'Halal'], suasana: 'Santai & Cepat', populer: true },
+  hokben:     { subJenis: 'Restaurant',  fasilitas: ['AC', 'Parkir', 'Halal', 'Takeaway'], suasana: 'Keluarga & Rapi', populer: true },
+  burjo:      { subJenis: 'Street Food', fasilitas: ['Wi-Fi', 'Buka Malam', 'Halal'], suasana: 'Mahasiswa & Hemat', hiddenGem: true },
+  people:     { subJenis: 'Coffee Shop', fasilitas: ['Wi-Fi', 'Colokan', 'AC', 'Indoor/Outdoor'], suasana: 'Cozy & Produktif', populer: true },
+  starbucks:  { subJenis: 'Coffee Shop', fasilitas: ['Wi-Fi', 'Colokan', 'AC', 'Parkir'], suasana: 'Kerja & Meeting', populer: true },
+  kopken:     { subJenis: 'Coffee Shop', fasilitas: ['Takeaway', 'Cashless', 'Halal'], suasana: 'Grab & Go' },
+  sei:        { subJenis: 'Restaurant',  fasilitas: ['AC', 'Parkir', 'Meja Grup', 'Halal'], suasana: 'Makan Rame-Rame', populer: true },
+  steak:      { subJenis: 'Restaurant',  fasilitas: ['Parkir', 'Meja Grup', 'Halal'], suasana: 'Hangout Kasual' },
+  kebab:      { subJenis: 'Street Food', fasilitas: ['Takeaway', 'Buka Malam', 'Halal'], suasana: 'Jajan Cepat', hiddenGem: true },
+  mieayam:    { subJenis: 'Street Food', fasilitas: ['Halal', 'Takeaway'], suasana: 'Hidden Gem Siang', hiddenGem: true },
+  chowyumfat: { subJenis: 'Restaurant',  fasilitas: ['AC', 'Parkir', 'Meja Grup', 'Aesthetic'], suasana: 'Dining & Foto', eksklusif: true },
+  kovkoffie:  { subJenis: 'Coffee Shop', fasilitas: ['Wi-Fi', 'Colokan', 'Buka 24 Jam', 'Outdoor'], suasana: 'Nugas Tengah Malam', hiddenGem: true, eksklusif: true },
+  kopitagram: { subJenis: 'Coffee Shop', fasilitas: ['Wi-Fi', 'Colokan', 'Outdoor Taman', 'Pet Friendly'], suasana: 'Aesthetic Garden', populer: true, eksklusif: true },
+  batterhub:  { subJenis: 'Street Food', fasilitas: ['Takeaway', 'Buka Malam', 'Halal'], suasana: 'Kampus Tembalang' },
+  dessert:    { subJenis: 'Dessert',     fasilitas: ['Takeaway', 'Cashless', 'Halal'], suasana: 'Segar & Manis' },
+};
+
+const DASAR_TEMPAT = {
+  contoh: false,
+  emoji: '🍽️',
+  foto: [], fotoPengguna: [],
+  label: [], mood: [], kategori: [], rasa: [], asal: [],
+  menu: [], ulasan: [],
+  fasilitas: ['Halal', 'Takeaway'],
+  suasana: 'Nyaman',
+  subJenis: '',
+  hiddenGem: false,
+  eksklusif: false,
+  populer: false,
+};
+
+function buatTempat(data) {
+  const meta = META_TEMPAT[data.id] || {};
+  const t = { ...DASAR_TEMPAT, ...meta, ...data };
+  t.koordinat = data.koordinat || KOORDINAT_TEMPAT[data.id] || { lat: -6.9904, lng: 110.4229 };
+  t.link = {};
+  KUNCI_LINK.forEach(k => { t.link[k] = String((data.link || {})[k] || '').trim(); });
+  t.menu = t.menu.map(m => ({ tipe: 'makanan', harga: null, estimasi: false, ...m }));
+  return t;
+}
