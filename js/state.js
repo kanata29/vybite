@@ -54,9 +54,9 @@ const S = {
       voucherId: 'vc-katsu-nasi',
       merchantId: 'katsu',
       menuNama: 'Chicken Katsu Nasi',
-      judul: 'Buy 1 Get 1 Chicken Katsu Nasi',
+      judul: 'Paket Duo Hemat Chicken Katsu Nasi',
       foto: 'katsu/chicken-katsu-nasi.jpg',
-      hargaBayar: 22000,
+      hargaBayar: 29000,
       hargaNormal: 44000,
       tanggalBeli: '02 Des 2026',
       berlakuSampai: '2027-01-15',
@@ -130,11 +130,35 @@ const S = {
   },
   riwayatCari: bacaLokal('vybite-riwayat-cari', ['Katsu Mentai', 'Kopitagram', 'Cafe 24 jam']),
 
-  // halaman tempat
+  // halaman tempat & fitur Request Reservasi & Surprise
   menuTab: 'semua',
   formUlasan: false,
   draft: null,
   reservasiDraft: null,
+  req: {
+    modeTab: 'buat',     // buat | status
+    tahap: 1,            // 1 = pilih resto | 2 = pilih jenis | 3 = isi form | 4 = review
+    filterStatus: 'semua',
+    merchantId: null,
+    jenis: null,
+    form: {
+      namaPemesan: '',
+      tanggal: '2026-12-12',
+      waktu: '19:00',
+      orang: 2,
+      preferensiMeja: '',
+      detailKhusus: '',
+      catatan: '',
+      kontak: '',
+      namaUltah: '',
+      gayaUltah: 'Lagu & Lilin di Dessert',
+      momenAnniv: '',
+      suasanaAnniv: 'Romantis & Hangat',
+      namaAcara: '',
+      topikLainnya: '',
+      keperluanMeja: 'Makan Santai',
+    },
+  },
 
   // calendar & event
   cal: {

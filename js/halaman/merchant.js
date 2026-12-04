@@ -614,22 +614,22 @@ function mReservasi(m, isPro) {
   const hitung = st => semua.filter(r => r.status === st).length;
 
   const badgeStatus = {
-    menunggu: ['p', '⏳ Menunggu'],
-    dikonfirmasi: ['y', '✓ Dikonfirmasi'],
+    menunggu: ['p', '⏳ Menunggu Konfirmasi'],
+    dikonfirmasi: ['y', '✓ Diterima'],
     selesai: ['b', '🎉 Selesai'],
     ditolak: ['', '✕ Ditolak'],
   };
 
   return `
   <h1 style="font-size:22px;margin-bottom:4px">Reservasi Masuk & Kejutan — ${escHtml(m.nama)}</h1>
-  <p class="mut" style="margin-bottom:12px">Kelola permintaan meja dan kejutan sederhana dari member Vybite Premium.</p>
+  <p class="mut" style="margin-bottom:12px">Hanya menampilkan permintaan yang dikirim khusus untuk ${escHtml(m.nama)}.</p>
 
   ${!isPro ? bannerUpgradeMerchantPro('Konfirmasi reservasi masuk dan kelola request kejutan pelanggan tersedia di paket Merchant Pro (Rp100.000/bulan).') : ''}
 
   <div class="kpi-grid-4" style="margin-bottom:12px">
     <div class="card stat-card"><div class="mut">Total Masuk</div><b>${semua.length}</b></div>
     <div class="card stat-card"><div class="mut">Menunggu Respon</div><b>${hitung('menunggu')}</b></div>
-    <div class="card stat-card"><div class="mut">Dikonfirmasi</div><b>${hitung('dikonfirmasi')}</b></div>
+    <div class="card stat-card"><div class="mut">Diterima</div><b>${hitung('dikonfirmasi')}</b></div>
     <div class="card stat-card"><div class="mut">Selesai</div><b>${hitung('selesai')}</b></div>
   </div>
 
@@ -637,7 +637,7 @@ function mReservasi(m, isPro) {
     ${[
       ['semua', `Semua (${semua.length})`],
       ['menunggu', `Menunggu (${hitung('menunggu')})`],
-      ['dikonfirmasi', `Dikonfirmasi (${hitung('dikonfirmasi')})`],
+      ['dikonfirmasi', `Diterima (${hitung('dikonfirmasi')})`],
       ['selesai', `Selesai (${hitung('selesai')})`],
       ['ditolak', `Ditolak (${hitung('ditolak')})`],
     ].map(t => `<button class="chip ${tab === t[0] ? 'on' : ''}" onclick="S.reservasiTabMerchant='${t[0]}';R()">${t[1]}</button>`).join('')}
@@ -651,21 +651,29 @@ function mReservasi(m, isPro) {
         <div>
           <div class="row wrap" style="gap:6px">
             <b>${escHtml(r.namaPemesan)}</b>
+            ${r.kodeRequest ? `<span class="mut" style="font-size:11.5px">${escHtml(r.kodeRequest)}</span>` : ''}
+            ${r.jenisRequest ? `<span class="tag y">${escHtml(r.jenisRequest)}</span>` : ''}
             <span class="tag ${st[0]}">${st[1]}</span>
           </div>
-          <div class="mut" style="margin-top:3px">📅 ${r.tanggal} · 🕒 ${r.jam} · 👥 ${r.orang} orang · <span style="font-size:11px">Dikirim ${r.dibuatPada}</span></div>
+          <div class="mut" style="margin-top:4px">
+            📅 ${r.tanggal} · 🕒 ${r.jam} · 👥 ${r.orang} orang${r.preferensiMeja ? ` · 🪑 ${escHtml(r.preferensiMeja)}` : ''}${r.kontak ? ` · 📞 ${escHtml(r.kontak)}` : ''} · <span style="font-size:11px">Dikirim ${r.dibuatPada}</span>
+          </div>
         </div>
         ${isPro ? `
           <div class="row wrap" style="gap:6px">
             ${r.status === 'menunggu' ? `
-              <button class="btn" style="padding:7px 12px;font-size:12px" onclick="ubahStatusReservasi('${r.id}','dikonfirmasi')">✓ Konfirmasi</button>
-              <button class="btn s" style="padding:7px 12px;font-size:12px" onclick="ubahStatusReservasi('${r.id}','ditolak')">✕ Tolak</button>` : ''}
+              <button class="btn" style="padding:7px 12px;min-height:34px;font-size:12px" onclick="ubahStatusReservasi('${r.id}','dikonfirmasi')">✓ Terima</button>
+              <button class="btn s" style="padding:7px 12px;min-height:34px;font-size:12px" onclick="ubahStatusReservasi('${r.id}','ditolak')">✕ Tolak</button>` : ''}
             ${r.status === 'dikonfirmasi' ? `
-              <button class="btn b" style="padding:7px 12px;font-size:12px" onclick="ubahStatusReservasi('${r.id}','selesai')">🎉 Tandai Selesai</button>
-              <button class="btn s" style="padding:7px 12px;font-size:12px" onclick="ubahStatusReservasi('${r.id}','ditolak')">Batalkan</button>` : ''}
+              <button class="btn b" style="padding:7px 12px;min-height:34px;font-size:12px" onclick="ubahStatusReservasi('${r.id}','selesai')">🎉 Tandai Selesai</button>
+              <button class="btn s" style="padding:7px 12px;min-height:34px;font-size:12px" onclick="ubahStatusReservasi('${r.id}','ditolak')">Batalkan</button>` : ''}
           </div>` : `<span class="tag">🔒 Aksi khusus Merchant Pro</span>`}
       </div>
-      ${r.catatan ? `<div class="glass" style="padding:8px 12px;margin-top:8px;font-size:12.5px">🎁 <b>Request / Catatan:</b> ${escHtml(r.catatan)}</div>` : ''}
+      ${(r.detailKhusus || r.catatan) ? `
+        <div style="padding:10px 12px;margin-top:8px;border-radius:12px;background:var(--surface-soft);font-size:12.5px">
+          ${r.detailKhusus ? `<div>🎁 <b>Detail Request:</b> ${escHtml(r.detailKhusus)}</div>` : ''}
+          ${r.catatan ? `<div class="mut" style="margin-top:${r.detailKhusus ? '3px' : '0'}"><b>Catatan Tambahan:</b> ${escHtml(r.catatan)}</div>` : ''}
+        </div>` : ''}
     </div>`;
   }).join('') || `<div class="card mut" style="padding:20px;text-align:center">Belum ada permintaan reservasi pada status ini untuk ${escHtml(m.nama)}.</div>`}`;
 }
@@ -675,9 +683,10 @@ function ubahStatusReservasi(id, statusBaru) {
     toast('Fitur reservasi khusus Merchant Pro 👑');
     return;
   }
-  S.merchantReservations = (S.merchantReservations || []).map(r => r.id === id ? { ...r, status: statusBaru } : r);
+  const mAktif = S.merchantAktifId;
+  S.merchantReservations = (S.merchantReservations || []).map(r => (r.id === id && r.merchantId === mAktif) ? { ...r, status: statusBaru } : r);
   tulisLokal('vybite-m-reservasi', S.merchantReservations);
-  const pesan = statusBaru === 'dikonfirmasi' ? 'Reservasi dikonfirmasi! ✅' : statusBaru === 'selesai' ? 'Reservasi ditandai selesai 🎉' : 'Reservasi ditolak';
+  const pesan = statusBaru === 'dikonfirmasi' ? 'Request diterima! ✅' : statusBaru === 'selesai' ? 'Request ditandai selesai 🎉' : 'Request ditolak';
   toast(pesan);
   R();
 }

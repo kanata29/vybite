@@ -190,53 +190,15 @@ function tambahCepatTrail(id) {
 }
 
 function bukaReservasiTempat(id) {
-  if (!punyaAkses('premium')) {
-    toast('Reservasi & Surprise Request tersedia untuk member Premium 👑');
-    return go('membership');
-  }
-  S.reservasiDraft = S.reservasiDraft && S.reservasiDraft.id === id ? null : { id, tanggal: '2026-12-12', jam: '19:00', orang: 2, kejutan: 'Kejutan Ulang Tahun Sederhana' };
-  R();
+  mulaiRequestDariTempat(id);
 }
 
-function formReservasiVIP(p) {
-  const d = S.reservasiDraft;
-  return `
-  <div class="card" style="padding:14px;margin:8px 0;border:2px solid var(--p)">
-    <b>👑 Reservasi & Request Kejutan — ${p.nama}</b>
-    <div class="row wrap" style="margin-top:8px;gap:8px">
-      <input class="in" type="date" value="${d.tanggal}" style="flex:1;min-width:130px" onchange="S.reservasiDraft.tanggal=this.value">
-      <input class="in" type="time" value="${d.jam}" style="width:120px" onchange="S.reservasiDraft.jam=this.value">
-      <input class="in" type="number" min="1" max="20" value="${d.orang}" style="width:90px" placeholder="Org" onchange="S.reservasiDraft.orang=+this.value">
-    </div>
-    <input class="in" style="margin-top:8px" value="${d.kejutan}" placeholder="Request khusus (mis. Meja pojok tenang / tulisan dessert ulang tahun)" oninput="S.reservasiDraft.kejutan=this.value">
-    <div class="row" style="margin-top:10px;gap:8px">
-      <button class="btn p" onclick="kirimReservasiVIP('${p.id}')">Kirim Permintaan</button>
-      <button class="btn s" onclick="S.reservasiDraft=null;R()">Batal</button>
-    </div>
-  </div>`;
+function formReservasiVIP() {
+  return '';
 }
 
-function kirimReservasiVIP(id) {
-  const p = dapatTempat(id);
-  const d = S.reservasiDraft;
-  S.agenda.push([Number(d.tanggal.split('-')[2]) || 12, `Reservasi VIP: ${p.nama} (${d.jam})`]);
-  tulisLokal('vybite-agenda', S.agenda);
-  if (!Array.isArray(S.merchantReservations)) S.merchantReservations = [];
-  S.merchantReservations.unshift({
-    id: 'rsv-' + Date.now(),
-    merchantId: id,
-    namaPemesan: S.nama || 'Pengguna Vybite',
-    tanggal: d.tanggal || '2026-12-12',
-    jam: d.jam || '19:00',
-    orang: Math.max(1, Number(d.orang) || 2),
-    catatan: d.kejutan || '',
-    status: 'menunggu',
-    dibuatPada: 'Baru saja',
-  });
-  tulisLokal('vybite-m-reservasi', S.merchantReservations);
-  S.reservasiDraft = null;
-  toast('Permintaan reservasi & kejutan dikirim ke merchant! 🎉');
-  R();
+function kirimReservasiVIP() {
+  return;
 }
 
 /* ---------- Galeri & Sosmed ---------- */

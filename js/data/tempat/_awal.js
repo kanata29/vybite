@@ -27,21 +27,29 @@ const KOORDINAT_TEMPAT = {
   dessert:    { lat: -6.9905, lng: 110.4228 },
 };
 
-// Metadata tambahan (fasilitas, suasana, coffee shop tag, hidden gem) agar filter lengkap
+// Metadata tambahan (fasilitas, suasana, coffee shop tag, hidden gem, layanan reservasi & surprise)
 const META_TEMPAT = {
   katsu:      { subJenis: 'Street Food', fasilitas: ['Wi-Fi', 'Takeaway', 'Halal'], suasana: 'Santai & Cepat', populer: true },
-  hokben:     { subJenis: 'Restaurant',  fasilitas: ['AC', 'Parkir', 'Halal', 'Takeaway'], suasana: 'Keluarga & Rapi', populer: true },
+  hokben:     { subJenis: 'Restaurant',  fasilitas: ['AC', 'Parkir', 'Halal', 'Takeaway'], suasana: 'Keluarga & Rapi', populer: true,
+                reservasiTersedia: true, layananReservasi: ['Reservasi Meja', 'Birthday Surprise', 'Special Occasion'], preferensiMeja: ['Indoor AC Keluarga', 'Area Meja Grup', 'Dekat Jendela'] },
   burjo:      { subJenis: 'Street Food', fasilitas: ['Wi-Fi', 'Buka Malam', 'Halal'], suasana: 'Mahasiswa & Hemat', hiddenGem: true },
-  people:     { subJenis: 'Coffee Shop', fasilitas: ['Wi-Fi', 'Colokan', 'AC', 'Indoor/Outdoor'], suasana: 'Cozy & Produktif', populer: true },
-  starbucks:  { subJenis: 'Coffee Shop', fasilitas: ['Wi-Fi', 'Colokan', 'AC', 'Parkir'], suasana: 'Kerja & Meeting', populer: true },
+  people:     { subJenis: 'Coffee Shop', fasilitas: ['Wi-Fi', 'Colokan', 'AC', 'Indoor/Outdoor'], suasana: 'Cozy & Produktif', populer: true,
+                reservasiTersedia: true, layananReservasi: ['Reservasi Meja', 'Birthday Surprise', 'Anniversary Surprise', 'Special Occasion', 'Other Request'], preferensiMeja: ['Indoor AC Nyaman', 'Semi-Outdoor', 'Area Sofa / Grup'] },
+  starbucks:  { subJenis: 'Coffee Shop', fasilitas: ['Wi-Fi', 'Colokan', 'AC', 'Parkir'], suasana: 'Kerja & Meeting', populer: true,
+                reservasiTersedia: true, layananReservasi: ['Reservasi Meja', 'Special Occasion', 'Other Request'], preferensiMeja: ['Meja Meeting / Colokan', 'Sofa Santai', 'Area Jendela'] },
   kopken:     { subJenis: 'Coffee Shop', fasilitas: ['Takeaway', 'Cashless', 'Halal'], suasana: 'Grab & Go' },
-  sei:        { subJenis: 'Restaurant',  fasilitas: ['AC', 'Parkir', 'Meja Grup', 'Halal'], suasana: 'Makan Rame-Rame', populer: true },
-  steak:      { subJenis: 'Restaurant',  fasilitas: ['Parkir', 'Meja Grup', 'Halal'], suasana: 'Hangout Kasual' },
+  sei:        { subJenis: 'Restaurant',  fasilitas: ['AC', 'Parkir', 'Meja Grup', 'Halal'], suasana: 'Makan Rame-Rame', populer: true,
+                reservasiTersedia: true, layananReservasi: ['Reservasi Meja', 'Birthday Surprise', 'Special Occasion', 'Other Request'], preferensiMeja: ['Meja Grup (4–8 Org)', 'Indoor AC Tengah', 'Area Tenang'] },
+  steak:      { subJenis: 'Restaurant',  fasilitas: ['Parkir', 'Meja Grup', 'Halal'], suasana: 'Hangout Kasual',
+                reservasiTersedia: true, layananReservasi: ['Reservasi Meja', 'Birthday Surprise', 'Anniversary Surprise', 'Special Occasion', 'Other Request'], preferensiMeja: ['Meja Pasangan (2 Org)', 'Meja Keluarga / Grup', 'Area Indoor'] },
   kebab:      { subJenis: 'Street Food', fasilitas: ['Takeaway', 'Buka Malam', 'Halal'], suasana: 'Jajan Cepat', hiddenGem: true },
   mieayam:    { subJenis: 'Street Food', fasilitas: ['Halal', 'Takeaway'], suasana: 'Hidden Gem Siang', hiddenGem: true },
-  chowyumfat: { subJenis: 'Restaurant',  fasilitas: ['AC', 'Parkir', 'Meja Grup', 'Aesthetic'], suasana: 'Dining & Foto', eksklusif: true },
-  kovkoffie:  { subJenis: 'Coffee Shop', fasilitas: ['Wi-Fi', 'Colokan', 'Buka 24 Jam', 'Outdoor'], suasana: 'Nugas Tengah Malam', hiddenGem: true, eksklusif: true },
-  kopitagram: { subJenis: 'Coffee Shop', fasilitas: ['Wi-Fi', 'Colokan', 'Outdoor Taman', 'Pet Friendly'], suasana: 'Aesthetic Garden', populer: true, eksklusif: true },
+  chowyumfat: { subJenis: 'Restaurant',  fasilitas: ['AC', 'Parkir', 'Meja Grup', 'Aesthetic'], suasana: 'Dining & Foto', eksklusif: true,
+                reservasiTersedia: true, layananReservasi: ['Reservasi Meja', 'Birthday Surprise', 'Anniversary Surprise', 'Special Occasion', 'Other Request'], preferensiMeja: ['Private / Sudut Tenang', 'Meja Bundar Keluarga', 'Area Aesthetic Dekat Dapur Terbuka'] },
+  kovkoffie:  { subJenis: 'Coffee Shop', fasilitas: ['Wi-Fi', 'Colokan', 'Buka 24 Jam', 'Outdoor'], suasana: 'Nugas Tengah Malam', hiddenGem: true, eksklusif: true,
+                reservasiTersedia: true, layananReservasi: ['Reservasi Meja', 'Birthday Surprise', 'Special Occasion', 'Other Request'], preferensiMeja: ['Indoor Colokan', 'Outdoor Malam', 'Meja Grup Tengah'] },
+  kopitagram: { subJenis: 'Coffee Shop', fasilitas: ['Wi-Fi', 'Colokan', 'Outdoor Taman', 'Pet Friendly'], suasana: 'Aesthetic Garden', populer: true, eksklusif: true,
+                reservasiTersedia: true, layananReservasi: ['Reservasi Meja', 'Birthday Surprise', 'Anniversary Surprise', 'Special Occasion', 'Other Request'], preferensiMeja: ['Taman Outdoor', 'Dekat Panggung Akustik', 'Indoor AC Tenang', 'Meja Grup Taman'] },
   batterhub:  { subJenis: 'Street Food', fasilitas: ['Takeaway', 'Buka Malam', 'Halal'], suasana: 'Kampus Tembalang' },
   dessert:    { subJenis: 'Dessert',     fasilitas: ['Takeaway', 'Cashless', 'Halal'], suasana: 'Segar & Manis' },
 };
@@ -58,6 +66,9 @@ const DASAR_TEMPAT = {
   hiddenGem: false,
   eksklusif: false,
   populer: false,
+  reservasiTersedia: false,
+  layananReservasi: [],
+  preferensiMeja: ['Bebas / Rekomendasi Resto'],
 };
 
 function buatTempat(data) {

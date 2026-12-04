@@ -8,7 +8,7 @@
 /* ---------- 1. HELPER KECIL ---------- */
 const $ = s => document.querySelector(s);
 const Rp = n => 'Rp' + Number(n || 0).toLocaleString('id-ID');
-const HALAMAN_UTAMA = ['home', 'explore', 'cal', 'deals', 'profile'];
+const HALAMAN_UTAMA = ['home', 'explore', 'request', 'cal', 'deals', 'profile'];
 const cariTempat = id => dapatTempat(id);
 const namaLokasi = () => S.lokasi.replace(/^\S+\s/, '');
 
@@ -22,9 +22,25 @@ function toast(pesan) {
 
 // Pindah halaman. Contoh: go('place', 'katsu')
 function go(halaman, arg) {
+  const ruteRequest = ['request', 'requestForm', 'requestReview', 'requestStatus'];
+  if (ruteRequest.includes(halaman)) {
+    halaman = 'request';
+    if (!punyaAkses('premium')) {
+      S.req.modeTab = 'buat';
+      S.req.tahap = 1;
+      S.req.merchantId = null;
+      S.req.jenis = null;
+    }
+  }
   S.view = halaman;
   S.arg = arg;
   if (HALAMAN_UTAMA.includes(halaman)) S.tab = halaman;
+  if (typeof location !== 'undefined') {
+    const targetHash = '#' + halaman + (arg ? '/' + encodeURIComponent(arg) : '');
+    if (location.hash !== targetHash) {
+      try { history.replaceState(null, '', targetHash); } catch (e) {}
+    }
+  }
   R();
   scrollTo(0, 0);
   const pg = $('.pg');
@@ -146,6 +162,7 @@ function navigasi() {
   const menu = [
     ['home', '🏠', 'Home'],
     ['explore', '🔎', 'Explore'],
+    ['request', '🎁', 'Request Reservasi'],
     ['cal', '📅', 'Calendar'],
     ['deals', '🎟️', 'Deals'],
     ['profile', '🙂', 'Profile'],
@@ -157,8 +174,8 @@ function navigasi() {
   <div class="nav glass ${tourSedangJalan ? 'nav-tour-top' : ''}">
     ${vibi('ui-duckhead', 46, 'nav-vibi')}
     ${menu.map(m => `
-      <button id="nav-${m[0]}" class="${S.tab === m[0] ? 'on' : ''} ${targetTour === m[0] ? 'tour-highlight' : ''}" onclick="go('${m[0]}')">
-        <b>${m[1]}</b>${m[2]}
+      <button id="nav-${m[0]}" title="${m[2]}" class="${S.tab === m[0] ? 'on' : ''} ${targetTour === m[0] ? 'tour-highlight' : ''}" onclick="go('${m[0]}')">
+        <b>${m[1]}</b><span>${m[2]}</span>
       </button>`).join('')}
   </div>`;
 }

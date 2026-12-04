@@ -11,7 +11,7 @@ const TAB_DEALS = [
   ['makanan', '🍽️ Makanan'],
   ['minuman', '🥤 Minuman'],
   ['paket', '🍱 Paket & Dessert'],
-  ['promo', '⚡ B1G1 & Diskon'],
+  ['promo', '⚡ Promo & Diskon'],
   ['pelajar', '🎓 Pelajar / Mahasiswa'],
   ['exclusive', '👑 Exclusive'],
 ];
