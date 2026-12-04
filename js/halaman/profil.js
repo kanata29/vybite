@@ -19,64 +19,98 @@ function profile() {
 
   return `
   <div style="text-align:center;margin-top:8px">
-    <div class="av" style="width:84px;height:84px;margin:auto;font-size:34px">${nama[0]}</div>
-    <h1 style="margin-top:8px">${nama}</h1>
-    <div class="mut">@${nama.toLowerCase().replace(/\s+/g, '')}.vybes · ${NAMA_AKUN[S.kat] || 'Umum'} · ${namaLokasi()}</div>
-    <div style="margin-top:6px">
-      <span class="tag ${S.verif ? 'y' : 'p'}">${S.verif ? '✅ Terverifikasi' : 'Belum terverifikasi'}</span>
-      <span class="tag ${tierUser() === 'premium' ? 'p' : 'y'}" style="cursor:pointer" onclick="go('membership')">👑 Member ${paket}</span>
+    <div class="av" style="width:76px;height:76px;margin:auto;font-size:30px">${nama[0]}</div>
+    <h1 style="margin-top:10px">${nama}</h1>
+    <div class="mut" style="margin-top:2px">@${nama.toLowerCase().replace(/\s+/g, '')}.vybes · ${NAMA_AKUN[S.kat] || 'Umum'} · ${namaLokasi()}</div>
+    <div class="mut" style="margin-top:6px">
+      <span>${S.verif ? '✅ Terverifikasi' : 'Belum terverifikasi'}</span>
+      <span aria-hidden="true"> · </span>
+      <a style="font-weight:700;color:var(--ink);cursor:pointer;text-decoration:underline;text-underline-offset:2px" onclick="go('membership')">👑 Member ${paket}</a>
     </div>
   </div>
 
-  <div class="glass row sp" style="padding:14px;margin:14px 0;text-align:center">
+  <div class="card profile-stats">
     <div style="cursor:pointer" onclick="go('saved')"><b>${S.saved.size}${tierUser() === 'basic' ? '/10' : ''}</b><div class="mut">Saved</div></div>
-    <div style="cursor:pointer" onclick="go('myVouchers')"><b>${voucherAktif}</b><div class="mut">Voucher Aktif</div></div>
-    <div><b>${jumlahUlasan}</b><div class="mut">Ulasanmu</div></div>
+    <div style="cursor:pointer" onclick="go('myVouchers')"><b>${voucherAktif}</b><div class="mut">Voucher</div></div>
+    <div><b>${jumlahUlasan}</b><div class="mut">Ulasan</div></div>
     <div><b>1.240</b><div class="mut">Jajan Score</div></div>
   </div>
 
-  ${S.verif ? '' : `<button class="btn w" style="margin-bottom:10px" onclick="S.verif=true;simpanProfilUser();toast('Akun terverifikasi (simulasi) ✅');R()">Verifikasi akun (simulasi)</button>`}
+  ${S.verif ? '' : `<button class="btn w" style="margin-bottom:12px" onclick="S.verif=true;simpanProfilUser();toast('Akun terverifikasi (simulasi) ✅');R()">Verifikasi akun (simulasi)</button>`}
 
   <!-- KARTU MEMBERSHIP -->
-  <div class="hero" style="padding:16px;margin-bottom:12px" onclick="go('membership')">
-    <div class="row sp wrap" style="gap:10px">
+  <div class="hero" style="padding:18px 20px;margin-bottom:12px" onclick="go('membership')">
+    <div class="row sp wrap" style="gap:12px">
       <div class="grow">
         <div class="mut-dark">Status Langganan</div>
-        <b style="font-size:18px">Vybite ${paket}</b>
-        <div class="mut-dark">Aktif s.d. ${S.membership.aktifSampai}</div>
+        <b style="font-size:18px;display:block;margin-top:2px">Vybite ${paket}</b>
+        <div class="mut-dark" style="font-weight:500">Aktif s.d. ${S.membership.aktifSampai}</div>
       </div>
-      <button class="btn b" style="padding:9px 16px;font-size:13px" onclick="event.stopPropagation();go('membership')">
+      <button class="btn s" style="background:rgba(255,255,255,.92);color:#1F1D18" onclick="event.stopPropagation();go('membership')">
         ${tierUser() === 'premium' ? 'Kelola Paket' : 'Upgrade Membership 👑'}
       </button>
     </div>
   </div>
 
   <!-- MODE MERCHANT SWITCHER -->
-  <div class="card pcard row sp wrap" style="padding:14px;margin-bottom:12px;gap:10px;border:2px solid var(--y)" onclick="bukaModeMerchant()">
-    <div class="row" style="gap:10px">
+  <div class="card pcard row sp wrap" style="padding:14px 16px;margin-bottom:12px;gap:12px" onclick="bukaModeMerchant()">
+    <div class="row" style="gap:12px;min-width:0;flex:1">
       <div class="av" style="background:var(--y)">🏪</div>
-      <div>
+      <div style="min-width:0">
         <b>Punya Bisnis Kuliner?</b>
-        <div class="mut">Buka Merchant Dashboard (Kelola Menu, Event & Voucher QR)</div>
+        <div class="mut">Buka Merchant Dashboard (Menu, Event & Voucher QR)</div>
       </div>
     </div>
-    <button class="btn" style="padding:8px 14px;font-size:12.5px">Mode Merchant →</button>
+    <button class="btn" style="padding:8px 14px;min-height:36px;font-size:12.5px">Mode Merchant →</button>
   </div>
 
-  <div class="card row" style="padding:12px;margin-bottom:12px">${vibi('expr-happy', 76)}<div><b>Vibi</b><div class="mut">${UCAPAN_VIBI.profil}</div></div></div>
+  <div class="card row" style="padding:12px 14px;margin-bottom:14px;gap:12px">
+    ${vibi('expr-happy', 64)}
+    <div><b>Kata Vibi</b><div class="mut">${UCAPAN_VIBI.profil}</div></div>
+  </div>
 
   <h2>Menu Akun & Kuliner</h2>
-  <div class="g2">
-    <button class="btn" onclick="go('myVouchers')">🎫 My Vouchers (${voucherAktif})</button>
-    <button class="btn b" onclick="go('membership')">👑 Membership</button>
-    <button class="btn s" onclick="go('saved')">❤️ Saved Places (${S.saved.size})</button>
-    <button class="btn s" onclick="go('savedEvents')">📅 Saved Events (${S.savedEvents.size})</button>
-    <button class="btn s" onclick="go('bucket')">📝 Food Bucket List</button>
-    <button class="btn s" onclick="go('trail')">🗺️ Food Trail</button>
-    <button class="btn s" onclick="go('squad')">🗳️ Squad Bites</button>
-    <button class="btn s" onclick="go('community')">👥 Community</button>
-    <button class="btn s" onclick="mulaiTourPanduan()">📖 Panduan Penggunaan</button>
-    <button class="btn s" onclick="go('helpCenter')">❓ Help Center</button>
+  <div class="menu-tiles">
+    <button class="menu-tile highlight" onclick="go('myVouchers')">
+      <span class="menu-tile-ico">🎫</span>
+      <span class="menu-tile-txt"><b>My Vouchers</b><span>${voucherAktif} voucher aktif</span></span>
+    </button>
+    <button class="menu-tile highlight" onclick="go('membership')">
+      <span class="menu-tile-ico">👑</span>
+      <span class="menu-tile-txt"><b>Membership</b><span>Paket ${paket}</span></span>
+    </button>
+    <button class="menu-tile" onclick="go('saved')">
+      <span class="menu-tile-ico">❤️</span>
+      <span class="menu-tile-txt"><b>Saved Places</b><span>${S.saved.size} tempat</span></span>
+    </button>
+    <button class="menu-tile" onclick="go('savedEvents')">
+      <span class="menu-tile-ico">📅</span>
+      <span class="menu-tile-txt"><b>Saved Events</b><span>${S.savedEvents.size} event</span></span>
+    </button>
+    <button class="menu-tile" onclick="go('bucket')">
+      <span class="menu-tile-ico">📝</span>
+      <span class="menu-tile-txt"><b>Food Bucket List</b><span>Daftar kuliner</span></span>
+    </button>
+    <button class="menu-tile" onclick="go('trail')">
+      <span class="menu-tile-ico">🗺️</span>
+      <span class="menu-tile-txt"><b>Food Trail</b><span>Rute wisata</span></span>
+    </button>
+    <button class="menu-tile" onclick="go('squad')">
+      <span class="menu-tile-ico">🗳️</span>
+      <span class="menu-tile-txt"><b>Squad Bites</b><span>Voting teman</span></span>
+    </button>
+    <button class="menu-tile" onclick="go('community')">
+      <span class="menu-tile-ico">👥</span>
+      <span class="menu-tile-txt"><b>Community</b><span>Circle & mutual</span></span>
+    </button>
+    <button class="menu-tile" onclick="mulaiTourPanduan()">
+      <span class="menu-tile-ico">📖</span>
+      <span class="menu-tile-txt"><b>Panduan</b><span>Tur interaktif</span></span>
+    </button>
+    <button class="menu-tile" onclick="go('helpCenter')">
+      <span class="menu-tile-ico">❓</span>
+      <span class="menu-tile-txt"><b>Help Center</b><span>FAQ & bantuan</span></span>
+    </button>
   </div>
 
   <h2>Badges</h2>
@@ -85,7 +119,7 @@ function profile() {
   <h2>Pengaturan Tampilan</h2>
   ${barisChip(PILIHAN_TEMA, getTema(), 'setTema')}
 
-  <button class="btn s w" style="margin-top:14px" onclick="S.langkah=0;S.kat=null;S.verif=false;simpanProfilUser();R()">Keluar / Ganti Profil</button>`;
+  <button class="btn s w" style="margin-top:16px" onclick="S.langkah=0;S.kat=null;S.verif=false;simpanProfilUser();R()">Keluar / Ganti Profil</button>`;
 }
 
 function saved() {

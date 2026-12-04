@@ -107,17 +107,19 @@ function kartuVoucherMarket(v, kompak = false) {
       <b class="vcard-title">${v.judul}</b>
       <div class="mut" style="font-size:12px">🏪 ${m ? m.nama : v.merchantId}</div>
       <div class="mut" style="font-size:11px">📍 ${m ? teksJarak(m) + ' · ' + m.alamat.split(',')[0] : ''}</div>
-      <div class="row sp" style="margin-top:8px">
-        <div>
-          <b class="vcard-price">${v.hargaVoucher === 0 ? 'GRATIS' : Rp(v.hargaVoucher)}</b>
-          ${v.hargaNormal > v.hargaVoucher ? `<span class="mut" style="text-decoration:line-through;font-size:11px;margin-left:4px">${Rp(v.hargaNormal)}</span>` : ''}
+      <div class="vcard-foot">
+        <div class="row sp">
+          <div>
+            <b class="vcard-price">${v.hargaVoucher === 0 ? 'GRATIS' : Rp(v.hargaVoucher)}</b>
+            ${v.hargaNormal > v.hargaVoucher ? `<span class="mut" style="text-decoration:line-through;font-size:11px;margin-left:4px">${Rp(v.hargaNormal)}</span>` : ''}
+          </div>
         </div>
+        <div class="mut" style="font-size:11px;margin-top:2px">Berlaku s.d. ${v.berlakuSampai}</div>
+        <button class="btn ${cek.ok ? '' : 's'} w" style="padding:8px 10px;min-height:36px;font-size:12.5px;margin-top:8px"
+                onclick="event.stopPropagation();aksiCepatVoucher('${v.id}')">
+          ${!cek.ok ? '🔒 ' + cek.alasan : v.hargaVoucher === 0 ? 'Klaim Gratis' : 'Beli Voucher'}
+        </button>
       </div>
-      <div class="mut" style="font-size:11px;margin-top:2px">Berlaku s.d. ${v.berlakuSampai}</div>
-      <button class="btn ${cek.ok ? '' : 's'} w" style="padding:8px 10px;font-size:12.5px;margin-top:8px"
-              onclick="event.stopPropagation();aksiCepatVoucher('${v.id}')">
-        ${!cek.ok ? '🔒 ' + cek.alasan : v.hargaVoucher === 0 ? 'Klaim Gratis' : 'Beli Voucher'}
-      </button>
     </div>
   </div>`;
 }
@@ -147,7 +149,7 @@ function voucherDetail() {
   ${headerHalaman('Detail Voucher 🎟️', 'deals')}
 
   <div class="card" style="overflow:hidden;margin-bottom:14px">
-    <div style="height:240px;position:relative;background:#f4ead0">
+    <div style="height:240px;position:relative;background:var(--surface-soft)">
       <img src="${FOTO}${v.foto}" alt="${v.menuNama}" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display='none'">
       <div style="position:absolute;left:12px;top:12px;display:flex;gap:6px">
         <span class="tag y">${v.label}</span>

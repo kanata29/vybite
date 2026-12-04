@@ -94,15 +94,16 @@ const BLOBS = `
 /* ---------- 4. KARTU TEMPAT (foto besar + info di atasnya) ---------- */
 function kartuTempat(p) {
   const sk = hitungSkor(p);
+  const sorot = p.boostAktif ? '✨ Promosi' : (p.label && p.label[0]) || '';
   return `
   <div class="kartu" onclick="go('place','${p.id}')">
     ${fotoTempat(p)}
-    <button class="simpan" onclick="event.stopPropagation();simpan('${p.id}')">${S.saved.has(p.id) ? '❤️' : '🤍'}</button>
+    <button class="simpan" aria-label="Simpan ${p.nama}" onclick="event.stopPropagation();simpan('${p.id}')">${S.saved.has(p.id) ? '❤️' : '🤍'}</button>
     <span class="skor glass">⭐ ${sk.rating} · ${sk.worth}%</span>
     <div class="info">
+      ${sorot ? `<span class="info-kicker">${sorot}</span>` : ''}
       <b>${p.nama}</b>
       <small>${p.jenis} · ${teksJarak(p)}</small>
-      <div>${p.boostAktif ? '<span class="tag p">✨ Promosi</span>' : ''}${p.label.slice(0, 2).map(l => `<span class="tag">${l}</span>`).join('')}</div>
       <small>${Rp(p.harga[0])} – ${Rp(p.harga[1])}</small>
     </div>
   </div>`;

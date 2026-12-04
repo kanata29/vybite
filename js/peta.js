@@ -12,6 +12,10 @@ let petaGoogleAktif = null;
 
 // Ambil konfigurasi aman dari server Express (tanpa hardcode API key di frontend)
 async function muatKonfigPeta() {
+  if (typeof location !== 'undefined' && (location.protocol === 'file:' || location.hostname.endsWith('.github.io'))) {
+    S.mapsApiKey = '';
+    return;
+  }
   try {
     const res = await fetch('/api/config');
     if (res.ok) {

@@ -201,7 +201,7 @@ function eventDetail() {
   ${headerHalaman('Detail Event 🎉', 'cal')}
 
   <div class="card" style="overflow:hidden;margin-bottom:14px">
-    <div style="height:220px;position:relative;background:#f4ead0">
+    <div style="height:220px;position:relative;background:var(--surface-soft)">
       <img src="${FOTO}${e.foto || (m && m.foto[0] ? m.id + '/' + m.foto[0] : '')}" alt="${e.judul}"
            style="width:100%;height:100%;object-fit:cover" onerror="this.style.display='none'">
       <div style="position:absolute;left:12px;bottom:12px;display:flex;gap:6px;flex-wrap:wrap">

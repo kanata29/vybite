@@ -40,25 +40,28 @@ function place() {
 
     <div class="sheet">
       <!-- 2. NAMA, LABEL, INFO -->
-      <div class="row sp">
-        <h1 style="font-size:22px">${p.nama}</h1>
+      <div class="row sp" style="align-items:flex-start;gap:12px">
+        <div class="grow">
+          <div class="mut" style="margin-bottom:4px">
+            <span style="font-weight:700;color:var(--ink)">${buka ? '🟢 Buka Sekarang' : '🔴 Tutup'}</span>
+            <span> · ${p.jenis}</span>
+            ${p.hiddenGem ? '<span> · 💎 Hidden Gem</span>' : ''}
+            ${sk.worth >= 85 ? '<span> · Worth It ✓</span>' : ''}
+          </div>
+          <h1 style="font-size:24px">${p.nama}</h1>
+        </div>
         <div class="worth-badge"><b>${sk.worth}</b><small>WORTH IT</small></div>
       </div>
-      <div style="margin-top:4px">
-        <span class="tag ${buka ? 'y' : ''}">${buka ? '🟢 Buka Sekarang' : '🔴 Tutup'}</span>
-        ${p.label.map(l => `<span class="tag y">${l}</span>`).join('')}
-        ${sk.worth >= 85 ? '<span class="tag p">Worth It ✓</span>' : ''}
-        ${p.hiddenGem ? '<span class="tag p">💎 Hidden Gem</span>' : ''}
+      <div class="mut" style="margin:10px 0 8px;display:flex;flex-direction:column;gap:3px">
+        <div>⭐ <b style="color:var(--ink)">${sk.rating}</b> (${sk.jumlah} review) · ${Rp(p.harga[0])} – ${Rp(p.harga[1])}</div>
+        <div>📍 ${p.alamat} · <b style="color:var(--ink)">${teksJarak(p)}</b></div>
+        <div>🕒 ${p.jam} · ✨ ${p.suasana}</div>
       </div>
-      <div class="mut" style="margin:8px 0">
-        ⭐ ${sk.rating} (${sk.jumlah} review) · ${Rp(p.harga[0])} – ${Rp(p.harga[1])}<br>
-        📍 ${p.alamat} · <b>${teksJarak(p)}</b><br>
-        🕒 ${p.jam} · ✨ ${p.suasana}
-      </div>
-      <p>${p.deskripsi}</p>
-      <div class="chips wr" style="margin-top:6px">
-        ${(p.fasilitas || []).map(fs => `<span class="tag">${fs}</span>`).join('')}
-      </div>
+      <p style="margin-top:6px">${p.deskripsi}</p>
+      ${(p.fasilitas || []).length || p.label.length ? `
+        <div class="mut" style="margin-top:8px;font-size:12px">
+          ${[...p.label.slice(0, 2), ...(p.fasilitas || [])].join(' · ')}
+        </div>` : ''}
 
       <!-- 3. TOMBOL AKSI + RUTE GOOGLE MAPS -->
       <div class="aksi">

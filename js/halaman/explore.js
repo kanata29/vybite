@@ -1,7 +1,7 @@
 /* =========================================================
    VYBITE - halaman/explore.js
    Discovery Kuliner + Near Me + Google Maps / Peta Demo +
-   Filter lengkap (Kategori, Radius, Budget, Rating, Open Now,
+   Filter terstruktur (Kategori, Radius, Budget, Rating, Open Now,
    Suasana, Fasilitas) + Map View & List View.
    ========================================================= */
 
@@ -15,7 +15,7 @@ const FILTER_JENIS = [
 ];
 const FILTER_HARGA = [[0, 'Semua Harga'], [15000, '≤ Rp15rb'], [25000, '≤ Rp25rb'], [35000, '≤ Rp35rb'], [50000, '≤ Rp50rb']];
 const FILTER_RADIUS = [[1, '1 km'], [3, '3 km'], [5, '5 km'], [10, '10 km']];
-const FILTER_RATING = [[0, 'Semua ⭐'], [4, '≥ 4.0 ⭐'], [4.5, '≥ 4.5 ⭐']];
+const FILTER_RATING = [[0, 'Semua Rating'], [4, '≥ 4.0 ⭐'], [4.5, '≥ 4.5 ⭐']];
 const FILTER_URUT = [
   ['near', '📍 Terdekat'],
   ['rat', '⭐ Rating Tertinggi'],
@@ -32,70 +32,67 @@ function explore() {
   return `
   ${judulVibi('Explore 🔎', 'acc-map', UCAPAN_VIBI.explore)}
 
-  <!-- BANNER IZIN LOKASI (Geolocation API dengan persetujuan eksplisit) -->
+  <!-- BANNER IZIN LOKASI -->
   ${renderBannerLokasi()}
 
-  <!-- SEARCH BAR + TOMBOL NEAR ME + TOGGLE MAP/LIST VIEW -->
-  <div class="row" style="margin:12px 0 8px;gap:8px">
-    <input class="in grow" id="explore-search" placeholder="Cari katsu, kopi, cafe, alamat…"
+  <!-- SEARCH BAR + TOMBOL NEAR ME + TOGGLE LIST/MAP -->
+  <div class="row wrap" style="margin:12px 0 8px;gap:8px">
+    <input class="in grow" style="min-width:200px" id="explore-search" placeholder="Cari katsu, kopi, cafe, alamat…"
            value="${S.q}" oninput="ubahCariExplore(this.value)"
            onkeydown="if(event.key==='Enter')simpanRiwayatCari(this.value)">
-    <button class="btn ${f.nearMe ? 'b' : 's'}" style="padding:11px 16px;white-space:nowrap" onclick="toggleNearMe()">
-      📍 Near Me
-    </button>
+    <div class="row" style="gap:8px">
+      <button class="btn ${f.nearMe ? 'b' : 's'}" onclick="toggleNearMe()">📍 Near Me</button>
+      <div class="segmented" role="tablist" aria-label="Tampilan">
+        <button class="${!f.peta ? 'on' : ''}" onclick="S.f.peta=false;R()">📋 List</button>
+        <button class="${f.peta ? 'on' : ''}" onclick="S.f.peta=true;R()">🗺️ Map</button>
+      </div>
+    </div>
   </div>
 
   ${punyaAkses('standard') && S.riwayatCari.length ? `
     <div class="chips" style="margin-bottom:6px">
-      <span class="mut" style="align-self:center;white-space:nowrap">Terakhir dicari:</span>
+      <span class="mut" style="align-self:center;white-space:nowrap">Terakhir:</span>
       ${S.riwayatCari.slice(0, 5).map(r => `<button class="chip kecil" onclick="S.q='${r.replace(/'/g, '')}';R()">🕒 ${r}</button>`).join('')}
     </div>` : ''}
 
-  <!-- PINTASAN FITUR DISCOVERY & PERENCANAAN -->
-  <div class="chips" style="margin-bottom:8px">
-    <button class="chip" onclick="S.tz=[];go('terserah')">🎲 Terserah?</button>
-    <button class="chip" onclick="go('vibe')">✨ VibeMatch</button>
-    <button class="chip" onclick="go('trail')">🗺️ Food Trail</button>
-    <button class="chip" onclick="go('squad')">🗳️ Squad Bites</button>
-  </div>
-
-  <!-- FILTER KATEGORI -->
+  <!-- FILTER KATEGORI UTAMA -->
   ${barisChip(FILTER_JENIS, f.jenis, 'setJenis')}
 
-  <!-- FILTER RADIUS (AKTIF SAAT NEAR ME) + BUDGET + OPEN NOW + RATING -->
-  ${f.nearMe ? `
-    <div class="card" style="padding:12px 14px;margin:6px 0 10px">
-      <div class="row sp" style="margin-bottom:6px">
-        <b>📍 Radius Near Me dari ${S.geo.label}</b>
+  <!-- PANEL FILTER TERSTRUKTUR -->
+  <div class="card filter-panel">
+    ${f.nearMe ? `
+      <div class="row sp wrap" style="gap:8px;padding-bottom:8px;border-bottom:1px solid var(--line)">
+        <div class="row wrap" style="gap:8px">
+          <b style="font-size:13px">Radius dari ${S.geo.label}:</b>
+          ${barisChip(FILTER_RADIUS, f.radiusKm, 'setRadius')}
+        </div>
         <button class="chip kecil" onclick="mintaIzinLokasi()">↻ Refresh Lokasi</button>
+      </div>` : ''}
+
+    <div class="chips wr">
+      ${FILTER_HARGA.map(c => `<button class="chip ${c[0] == f.hargaMaks ? 'on' : ''}" onclick="setHarga(${c[0]})">${c[1]}</button>`).join('')}
+      <button class="chip ${f.openNow ? 'on' : ''}" onclick="S.f.openNow=!S.f.openNow;R()">🕒 Buka Sekarang</button>
+      ${FILTER_RATING.map(c => `<button class="chip ${c[0] == f.ratingMin ? 'on' : ''}" onclick="setRatingMin(${c[0]})">${c[1]}</button>`).join('')}
+    </div>
+
+    <div class="filter-selects">
+      <select class="in" style="min-height:38px;padding:7px 12px;font-size:13px" onchange="S.f.suasana=this.value;isiDaftarExplore()">
+        <option value="Semua">Suasana: Semua</option>
+        ${daftarSuasana.filter(x => x !== 'Semua').map(x => `<option value="${x}" ${f.suasana === x ? 'selected' : ''}>Suasana: ${x}</option>`).join('')}
+      </select>
+      <select class="in" style="min-height:38px;padding:7px 12px;font-size:13px" onchange="S.f.fasilitas=this.value;isiDaftarExplore()">
+        <option value="Semua">Fasilitas: Semua</option>
+        ${daftarFasilitas.filter(x => x !== 'Semua').map(x => `<option value="${x}" ${f.fasilitas === x ? 'selected' : ''}>Fasilitas: ${x}</option>`).join('')}
+      </select>
+    </div>
+
+    <div class="row sp wrap" style="gap:8px;padding-top:6px;border-top:1px solid var(--line)">
+      ${barisChip(FILTER_URUT, f.urut, 'setUrut')}
+      <div class="row wrap" style="gap:6px">
+        <button class="chip kecil" onclick="S.tz=[];go('terserah')">🎲 Terserah?</button>
+        <button class="chip kecil" onclick="go('vibe')">✨ VibeMatch</button>
+        <button class="chip kecil" onclick="go('trail')">🗺️ Food Trail</button>
       </div>
-      ${barisChip(FILTER_RADIUS, f.radiusKm, 'setRadius')}
-    </div>` : ''}
-
-  <div class="chips wr" style="margin-bottom:6px">
-    ${FILTER_HARGA.map(c => `<button class="chip ${c[0] == f.hargaMaks ? 'on' : ''}" onclick="setHarga(${c[0]})">${c[1]}</button>`).join('')}
-    <button class="chip ${f.openNow ? 'on' : ''}" onclick="S.f.openNow=!S.f.openNow;R()">🕒 Open Now</button>
-    ${FILTER_RATING.map(c => `<button class="chip ${c[0] == f.ratingMin ? 'on' : ''}" onclick="setRatingMin(${c[0]})">${c[1]}</button>`).join('')}
-  </div>
-
-  <!-- FILTER SUASANA & FASILITAS -->
-  <div class="row wrap" style="gap:8px;margin-bottom:10px">
-    <select class="in" style="width:auto;flex:1;min-width:140px;padding:9px 14px" onchange="S.f.suasana=this.value;isiDaftarExplore()">
-      <option value="Semua">✨ Semua Suasana</option>
-      ${daftarSuasana.filter(x => x !== 'Semua').map(x => `<option value="${x}" ${f.suasana === x ? 'selected' : ''}>${x}</option>`).join('')}
-    </select>
-    <select class="in" style="width:auto;flex:1;min-width:140px;padding:9px 14px" onchange="S.f.fasilitas=this.value;isiDaftarExplore()">
-      <option value="Semua">🛋️ Semua Fasilitas</option>
-      ${daftarFasilitas.filter(x => x !== 'Semua').map(x => `<option value="${x}" ${f.fasilitas === x ? 'selected' : ''}>${x}</option>`).join('')}
-    </select>
-  </div>
-
-  <!-- BARIS URUTKAN & TOGGLE MAP VIEW / LIST VIEW -->
-  <div class="row sp wrap" style="margin:6px 0 12px;gap:8px">
-    ${barisChip(FILTER_URUT, f.urut, 'setUrut')}
-    <div class="row" style="gap:6px">
-      <button class="chip ${!f.peta ? 'on' : ''}" onclick="S.f.peta=false;R()">📋 List View</button>
-      <button class="chip ${f.peta ? 'on' : ''}" onclick="S.f.peta=true;R()">🗺️ Map View</button>
     </div>
   </div>
 
@@ -105,26 +102,26 @@ function explore() {
 function renderBannerLokasi() {
   if (S.geo.status === 'granted') {
     return `
-    <div class="glass row sp wrap" style="padding:10px 14px;margin-top:10px;gap:8px">
+    <div class="card row sp wrap" style="padding:10px 14px;margin-top:8px;gap:8px">
       <div class="row" style="gap:8px">
-        <span>✅</span>
-        <div><b>Lokasi berhasil terdeteksi</b><div class="mut">${S.geo.label}</div></div>
+        <span>📍</span>
+        <div><b style="font-size:13.5px">Lokasi terdeteksi</b> <span class="mut">· ${S.geo.label}</span></div>
       </div>
-      <button class="chip" onclick="mintaIzinLokasi()">↻ Refresh Lokasi</button>
+      <button class="chip kecil" onclick="mintaIzinLokasi()">↻ Refresh</button>
     </div>`;
   }
   if (S.geo.status === 'asking') {
-    return `<div class="glass" style="padding:12px 14px;margin-top:10px"><b>📡 Meminta izin akses lokasi browser…</b></div>`;
+    return `<div class="card" style="padding:12px 14px;margin-top:8px"><b>📡 Meminta izin akses lokasi browser…</b></div>`;
   }
   if (S.geo.status === 'denied') {
     return `
-    <div class="card" style="padding:14px;margin-top:10px">
+    <div class="card" style="padding:14px;margin-top:8px">
       <div class="row sp wrap" style="gap:8px">
         <div>
           <b>📍 Izin lokasi tidak aktif</b>
-          <div class="mut">Kamu tetap bisa memakai Explore! Pilih area Semarang secara manual di bawah ini atau coba izinkan ulang.</div>
+          <div class="mut">Pilih area Semarang secara manual atau coba izinkan ulang.</div>
         </div>
-        <button class="btn s" style="padding:8px 14px;font-size:12px" onclick="mintaIzinLokasi()">Coba Lagi</button>
+        <button class="btn s" style="padding:7px 14px;min-height:34px;font-size:12.5px" onclick="mintaIzinLokasi()">Coba Lagi</button>
       </div>
       <div class="chips wr" style="margin-top:8px">
         ${AREA_MANUAL_SEMARANG.map(a => `<button class="chip ${S.geo.label === a[1] ? 'on' : ''}" onclick="pilihAreaManual('${a[0]}')">${a[1]}</button>`).join('')}
@@ -133,27 +130,27 @@ function renderBannerLokasi() {
   }
   if (S.geo.promptTutup) {
     return `
-    <div class="glass row sp wrap" style="padding:10px 14px;margin-top:10px;gap:8px">
-      <span class="mut">📍 Area saat ini: <b>${S.geo.label}</b></span>
-      <div class="row" style="gap:6px">
-        <button class="chip" onclick="mintaIzinLokasi()">Izinkan Lokasi</button>
-        <select class="in" style="width:auto;padding:6px 12px;font-size:12px" onchange="pilihAreaManual(this.value)">
-          <option value="">Pilih Area Manual…</option>
+    <div class="card row sp wrap" style="padding:10px 14px;margin-top:8px;gap:8px">
+      <span class="mut">📍 Area aktif: <b style="color:var(--ink)">${S.geo.label}</b></span>
+      <div class="row wrap" style="gap:6px">
+        <button class="chip kecil" onclick="mintaIzinLokasi()">Gunakan GPS</button>
+        <select class="in" style="width:auto;min-height:32px;padding:4px 10px;font-size:12px" onchange="pilihAreaManual(this.value)">
+          <option value="">Ganti Area Manual…</option>
           ${AREA_MANUAL_SEMARANG.map(a => `<option value="${a[0]}">${a[1]}</option>`).join('')}
         </select>
       </div>
     </div>`;
   }
   return `
-  <div class="hero" style="padding:14px 16px;margin-top:10px">
+  <div class="hero" style="padding:14px 16px;margin-top:8px">
     <div class="row sp wrap" style="gap:10px">
       <div class="grow">
         <b>📍 Aktifkan lokasi untuk fitur Near Me</b>
         <div class="mut-dark">Temukan cafe & restoran terdekat serta hitung jarak akurat ke tujuanmu.</div>
       </div>
       <div class="row" style="gap:8px">
-        <button class="btn s" style="padding:8px 14px;font-size:12px" onclick="S.geo.promptTutup=true;R()">Pilih Manual</button>
-        <button class="btn b" style="padding:8px 14px;font-size:12px" onclick="mintaIzinLokasi()">Izinkan Lokasi</button>
+        <button class="btn s" style="padding:8px 14px;min-height:36px;font-size:12.5px" onclick="S.geo.promptTutup=true;R()">Pilih Manual</button>
+        <button class="btn b" style="padding:8px 14px;min-height:36px;font-size:12.5px" onclick="mintaIzinLokasi()">Izinkan Lokasi</button>
       </div>
     </div>
   </div>`;
@@ -221,10 +218,10 @@ function isiDaftarExplore() {
 
   if (!hasil.length) {
     kotak.innerHTML = `
-    <div class="card" style="padding:24px;text-align:center">
-      ${vibi('expr-cry', 120, 'tengah')}
-      <b>Belum ketemu 🥲</b>
-      <div class="mut" style="margin:6px 0 12px">${UCAPAN_VIBI.kosong}</div>
+    <div class="card" style="padding:28px 20px;text-align:center">
+      ${vibi('expr-cry', 110, 'tengah')}
+      <b style="display:block;margin-top:8px">Belum ketemu 🥲</b>
+      <div class="mut" style="margin:6px 0 14px">${UCAPAN_VIBI.kosong}</div>
       <button class="btn s" onclick="resetFilterExplore()">Reset Semua Filter</button>
     </div>`;
     return;
@@ -234,11 +231,11 @@ function isiDaftarExplore() {
     kotak.innerHTML = `
       <div class="mut" style="margin-bottom:8px">Menampilkan <b>${hasil.length}</b> tempat di peta · Klik pin untuk info singkat</div>
       ${renderKomponenPeta(hasil)}
-      <h2 style="margin-top:18px">Daftar Singkat (${hasil.length})</h2>
+      <h2 style="margin-top:20px">Daftar Singkat (${hasil.length})</h2>
       <div class="list-explore">${hasil.map(kartuListExplore).join('')}</div>`;
   } else {
     kotak.innerHTML = `
-      <div class="mut" style="margin-bottom:8px">Menampilkan <b>${hasil.length}</b> tempat kuliner${f.nearMe ? ` dalam radius ${f.radiusKm} km` : ''}</div>
+      <div class="mut" style="margin-bottom:10px">Menampilkan <b>${hasil.length}</b> tempat kuliner${f.nearMe ? ` dalam radius ${f.radiusKm} km` : ''}</div>
       <div class="list-explore">${hasil.map(kartuListExplore).join('')}</div>`;
   }
 }
@@ -246,25 +243,24 @@ function isiDaftarExplore() {
 function kartuListExplore(p) {
   const sk = hitungSkor(p);
   const buka = apakahBukaSekarang(p);
+  const fasText = (p.fasilitas || []).slice(0, 3).join(' · ');
   return `
   <div class="card list-item-explore" onclick="go('place','${p.id}')">
     <div class="list-thumb">${fotoTempat(p, 0)}</div>
-    <div class="grow" style="min-width:0">
-      <div class="row sp" style="gap:6px">
-        <b style="font-size:15px">${p.nama}</b>
-        <div class="row" style="gap:4px;flex:none">
-          ${p.boostAktif ? '<span class="tag p">✨ Promosi</span>' : ''}
-          <span class="tag ${buka ? 'y' : ''}">${buka ? 'Buka' : 'Tutup'}</span>
+    <div class="grow" style="min-width:0;display:flex;flex-direction:column;justify-content:space-between">
+      <div>
+        <div class="row sp" style="gap:8px">
+          <b style="font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.nama}</b>
+          <span class="tag ${buka ? 'y' : ''}" style="flex:none">${buka ? 'Buka' : 'Tutup'}</span>
         </div>
+        <div class="mut" style="margin:3px 0">⭐ ${sk.rating} (${sk.jumlah}) · ${p.jenis} · <b style="color:var(--ink)">${teksJarak(p)}</b></div>
+        <div class="mut">${Rp(p.harga[0])} – ${Rp(p.harga[1])} · ${p.jam}</div>
       </div>
-      <div class="mut" style="margin:2px 0">⭐ ${sk.rating} (${sk.jumlah}) · ${p.jenis} · <b>📍 ${teksJarak(p)}</b></div>
-      <div class="mut">💸 ${Rp(p.harga[0])} – ${Rp(p.harga[1])} · 🕒 ${p.jam}</div>
-      <div class="mut" style="font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.alamat}</div>
-      <div class="row sp" style="margin-top:8px">
-        <div class="row" style="gap:4px;flex-wrap:wrap">
-          ${(p.fasilitas || []).slice(0, 3).map(fs => `<span class="tag">${fs}</span>`).join('')}
-        </div>
-        <button class="btn" style="padding:7px 14px;font-size:12px;flex:none" onclick="event.stopPropagation();go('place','${p.id}')">Lihat Detail</button>
+      <div class="row sp" style="margin-top:8px;gap:8px">
+        <span class="mut" style="font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+          ${p.boostAktif ? '✨ Promosi · ' : ''}${fasText || p.alamat}
+        </span>
+        <button class="btn" style="padding:6px 12px;min-height:32px;font-size:12px;flex:none" onclick="event.stopPropagation();go('place','${p.id}')">Detail</button>
       </div>
     </div>
   </div>`;
